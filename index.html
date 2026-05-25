@@ -1,0 +1,131 @@
+<!-- <!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>random films</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    html, body { height: 100%; margin: 0; background:#111; overflow:hidden; }
+    .film {
+      position: absolute;
+      display: block;
+      width: min(28vw, 420px);
+      border-radius: 12px;
+      box-shadow: 0 0 10px rgba(0,0,0,.4);
+      touch-action: none;   /* enable smooth pointer dragging */
+      user-select: none;
+      cursor: grab;
+    }
+    .dragging { cursor: grabbing; }
+  </style>
+</head>
+<body>
+<script>
+  const MEDIA_DIR = "media/";
+  const files = [
+    "MPEG0001.mp4","MPEG0002.mp4","MPEG0003.mp4","MPEG0004.mp4",
+    "MPEG0005.mp4","MPEG0006.mp4","MPEG0007.mp4","MPEG0008.mp4",
+    "MPEG0019.mp4","MPEG0021.mp4","MPEG0022.mp4","MPEG0023.mp4",
+    "MPEG0024.mp4","MPEG0025.mp4","MPEG0026.mp4","MPEG0027.mp4",
+    "MPEG0028.mp4","MPEG0029.mp4","MPEG0030.mp4","MPEG0031.mp4",
+    "MPEG0032.mp4","MPEG0033.mp4","MPEG0034.mp4","MPEG0035.mp4",
+    "MPEG0036.mp4","MPEG0037.mp4"
+  ];
+
+  function placeRandom(el) {
+    const w = innerWidth, h = innerHeight;
+    const vw = el.videoWidth || 320, vh = el.videoHeight || 180;
+    const x = Math.random() * Math.max(0, w - vw);
+    const y = Math.random() * Math.max(0, h - vh);
+    const rot = (Math.random() * 12 - 6).toFixed(2);
+    el.style.left = `${x}px`;
+    el.style.top  = `${y}px`;
+    // use rotate so we don't clobber transforms used by future libs
+    el.style.rotate = `${rot}deg`;
+  }
+
+  function enableDrag(el) {
+    if (!el.hasAttribute("can-move")) return;
+
+    let startX = 0, startY = 0, offX = 0, offY = 0;
+
+    const onDown = (e) => {
+      e.preventDefault();
+      el.classList.add("dragging");
+      const rect = el.getBoundingClientRect();
+      offX = e.clientX - rect.left;
+      offY = e.clientY - rect.top;
+      startX = rect.left;
+      startY = rect.top;
+      el.style.zIndex = (Date.now()).toString(); // bring to front while dragging
+      el.setPointerCapture?.(e.pointerId);
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp, { once: true });
+    };
+
+    const onMove = (e) => {
+      const x = Math.min(innerWidth  - el.offsetWidth,  Math.max(0, e.clientX - offX));
+      const y = Math.min(innerHeight - el.offsetHeight, Math.max(0, e.clientY - offY));
+      el.style.left = x + "px";
+      el.style.top  = y + "px";
+    };
+
+    const onUp = (e) => {
+      el.classList.remove("dragging");
+      el.releasePointerCapture?.(e.pointerId);
+      window.removeEventListener("pointermove", onMove);
+    };
+
+    el.addEventListener("pointerdown", onDown);
+  }
+
+  function makeFilm(src, i) {
+    const v = document.createElement("video");
+    v.src = MEDIA_DIR + src;
+    v.id = `film-${i+1}`;
+    v.className = "film";
+    v.setAttribute("can-move", "");   // your requested attribute
+    v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true;
+
+    v.addEventListener("loadedmetadata", () => placeRandom(v), { once: true });
+    document.body.appendChild(v);
+    placeRandom(v);
+    enableDrag(v);
+  }
+
+  files.forEach(makeFilm);
+
+  // re-scatter on resize (optional)
+  addEventListener("resize", () =>
+    document.querySelectorAll(".film").forEach(placeRandom)
+  );
+</script>
+</body>
+</html> -->
+
+<body>
+  <!-- ... html elements here -->
+  <!-- valid example -->
+  <img
+    src="https://media2.giphy.com/media/lL7A3Li0YtFHq/giphy.gif?cid=ecf05e47ah89o71gzz7ke7inrgb1ai1xcbrjnqdf7o890118&ep=v1_stickers_search&rid=giphy.gif"
+    can-move
+    id="openSign"
+  />
+  <!-- INVALID EXAMPLE <img src="https://media2.giphy.com/media/lL7A3Li0YtFHq/giphy.gif?cid=ecf05e47ah89o71gzz7ke7inrgb1ai1xcbrjnqdf7o890118&ep=v1_stickers_search&rid=giphy.gif" can-move /> -->
+  <!-- import the script -->
+
+  <!-- Option 1 (simplest, no customization) -->
+  <script
+    type="module"
+    src="https://unpkg.com/playhtml@latest/dist/init.es.js"
+  ></script>
+
+  <!-- Option 2 (customize options to specify the room everyone connects to (a unique ID) or use your own partykit provider) -->
+  <!-- <script type="module">
+    import "https://unpkg.com/playhtml@latest";
+    playhtml.init({
+      room: "my-room",
+      host: `${myPartykitUser}.partykit.dev`,
+    });
+  </script> -->
+</body>
